@@ -624,6 +624,10 @@ def verify_db(path):
 
 def restore(path):
     """Replace the live database with a backup. Refuses while the service holds it."""
+    # the live file is removed below, before the source is read again
+    if os.path.exists(path) and os.path.exists(DB_PATH) and os.path.samefile(path, DB_PATH):
+        print("refusing to restore: that is the live database itself")
+        return 1
     checked = verify_db(path)
     if isinstance(checked, str):
         print(f"refusing to restore: {checked}")

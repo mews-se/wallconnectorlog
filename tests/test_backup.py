@@ -115,6 +115,9 @@ with open(bad, "wb") as fh:
 rejected = run_cli("restore", bad)
 checks["restore rejects junk"] = rejected.returncode == 1
 
+itself = run_cli("restore", DB)
+checks["restore refuses the live database"] = itself.returncode == 1 and rows(DB, "sample") > 0
+
 for suffix in ("", "-wal", "-shm"):
     if os.path.exists(DB + suffix):
         os.remove(DB + suffix)
